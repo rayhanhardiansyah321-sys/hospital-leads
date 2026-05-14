@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Data Pasien</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f4f7fb;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      width: 400px;
+      margin: 50px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    h1, h2 {
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: #f9f9f9;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hapus {
+      background: red;
+      padding: 5px 10px;
+      border-radius: 5px;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .hapus:hover {
+      background: darkred;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🏥 Data Pasien</h1>
+
+  <form id="formPasien">
+    <input type="text" id="nama" placeholder="Nama Pasien" required>
+    <input type="number" id="umur" placeholder="Umur" required>
+    <input type="text" id="penyakit" placeholder="Penyakit" required>
+    <button type="submit">Simpan</button>
+  </form>
+
+  <h2>Daftar Pasien</h2>
+  <ul id="listPasien"></ul>
+</div>
+
+<script>
+const form = document.getElementById("formPasien");
+const list = document.getElementById("listPasien");
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const nama = document.getElementById("nama").value;
+  const umur = document.getElementById("umur").value;
+  const penyakit = document.getElementById("penyakit").value;
+
+  fetch("http://localhost:3000/pasien", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ nama, umur, penyakit })
+  })
+  .then(() => {
+    form.reset();
+    loadData();
+  });
+});
+
+function loadData() {
+  fetch("http://localhost:3000/pasien")
+    .then(res => res.json())
+    .then(data => {
+      list.innerHTML = "";
+
+      data.forEach(pasien => {
+        const li = document.createElement("li");
+
+        li.innerHTML = `
+          <span>
+            <b>${pasien.nama}</b><br>
+            ${pasien.umur} tahun - ${pasien.penyakit}
+          </span>
+          <button class="hapus" onclick="hapus(${pasien.id})">X</button>
+        `;
+
+        list.appendChild(li);
+      });
+    });
+}
+
+function hapus(id) {
+  fetch(`http://localhost:3000/pasien/${id}`, {
+    method: "DELETE"
+  })
+  .then(() => loadData());
+}
+
+loadData();
+</script>
+
+</body>
+</html>
